@@ -99,6 +99,16 @@ function handleModals(target) {
     return true;
   }
 
+  // 💡 NUEVO: Si el clic se hizo en el botón de eliminar de la fila
+  const btnDelete = target.closest(".btn-row-delete");
+  if (btnDelete) {
+    const { id, conductor, fecha } = btnDelete.dataset;
+    if (id) {
+      Modals.abrirConfirmarEliminacion(id, conductor, fecha);
+    }
+    return true;
+  }
+
   // 2. Si el clic ocurrió DENTRO de la caja de contenido del modal
   if (target.closest(".modal-box") || target.closest(".modal-content")) {
     return false;
@@ -111,6 +121,20 @@ function handleModals(target) {
   ) {
     Modals.cerrarEdicion();
     Modals.cerrarConfirmar();
+    return true;
+  }
+
+  // 💡 NUEVO: Si hace clic en el botón definitivo de aceptar eliminación dentro del modal
+  const btnConfirmDelete = target.closest("#btnConfirmDelete");
+  if (btnConfirmDelete) {
+    const id = document.getElementById("confirmDeleteId")?.value;
+    if (id) {
+      Controller.eliminarAsignacion(id, () => {
+        Modals.cerrarConfirmar();
+        const numTerritorio = document.getElementById("territorioInput")?.value;
+        if (numTerritorio) Controller.consultarTerritorio(numTerritorio);
+      });
+    }
     return true;
   }
 
