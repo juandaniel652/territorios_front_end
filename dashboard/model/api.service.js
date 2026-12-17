@@ -132,6 +132,16 @@ export const Api = {
     return handleResponse(res);
   },
 
+  async getManzanasResumen(numero) {
+      const res = await fetch(
+        `${CONFIG.BASE_URL}/api/v1/territorios/${numero}/manzanas-resumen`,
+        {
+          headers: getHeaders(),
+        },
+      );
+      return handleResponse(res);
+    },
+
   async getSemanasConReportes() {
     const res = await fetch(
       `${CONFIG.BASE_URL}/api/v1/territorios/reportes/semanas-con-reportes`,

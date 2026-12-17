@@ -40,7 +40,6 @@ async function bootstrap() {
       }
     });
   }
-
   // 4. Estado inicial
   UIManager.cambiarSeccion("btnDashboard");
 
