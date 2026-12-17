@@ -2,6 +2,7 @@ import { Modals } from "./modals.js";
 import { UIManager } from "./ui.js";
 import { Controller } from "../controller/dashboard.controller.js";
 import { Api } from "../model/api.service.js";
+import { renderCuadradosManzanas } from "./components.js";
 
 // ==========================================
 // MANEJADORES DE EVENTOS INDEPENDIENTES
@@ -267,22 +268,12 @@ async function cargarManzanasCheckboxes(numeroTerritorio) {
       return;
     }
 
-    contenedor.innerHTML = letras
-      .map(
-        (letra) => `
-          <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" name="manzana_letra" value="${letra}" />
-            <span>${letra}</span>
-          </label>
-        `,
-      )
-      .join("");
+    renderCuadradosManzanas(contenedor, numero, letras);
   } catch (err) {
     console.error("Error al cargar manzanas del territorio:", err);
     contenedor.innerHTML = `<span style="color: #dc2626; font-size: 0.9rem;">No se pudieron cargar las manzanas.</span>`;
   }
 }
-
 function obtenerLetrasManzanasSeleccionadas() {
   return Array.from(
     document.querySelectorAll('#manzanasCheckboxes input[name="manzana_letra"]:checked'),
