@@ -491,8 +491,9 @@ _prepararContenedoresPlanillas() {
     const titulo = document.getElementById("planillasTituloSeccion");
     const container = document.getElementById("containerPlanillas");
 
-    if (titulo)
+    if (titulo) {
       titulo.innerText = `Zona ${this.zonaActualPlanillas} / Año ${anioNum}`;
+    }
 
     this._prepararContenedoresPlanillas();
 
@@ -503,6 +504,11 @@ _prepararContenedoresPlanillas() {
         Number(p.anio) === anioNum,
     );
 
+    if (planillasFiltradas.length === 0) {
+      container.innerHTML = `<p class="p-4 text-gray-500">No hay planillas para este período.</p>`;
+      return;
+    }
+
     container.innerHTML = `
       <div style="width: 100%; border: 1px solid var(--gray-100); border-radius: 8px; overflow: hidden; background: var(--white); font-family: var(--font-main); box-sizing: border-box;">
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--gray-50); border-bottom: 1px solid var(--gray-100); font-size: 12px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em;">
@@ -511,9 +517,20 @@ _prepararContenedoresPlanillas() {
         </div>
         <div style="display: flex; flex-direction: column; width: 100%;">
           ${planillasFiltradas
-            .map(
-              (p) => `
-            <div class="card-planilla" data-spreadsheet="${p.spreadsheet_id}" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--gray-100); cursor: pointer; transition: background 0.15s ease; width: 100%; box-sizing: border-box;" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='transparent'">
+            .map((p) => {
+              const sheetId =
+                p.spreadsheet_id || p.sheet_id || p.google_sheet_id || "";
+              const sheetUrl = p.url || p.sheet_url || "";
+              return `
+            <div
+              class="card-planilla"
+              data-spreadsheet="${sheetId}"
+              data-url="${sheetUrl}"
+              data-codigo="${p.codigo ?? ""}"
+              style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--gray-100); cursor: pointer; transition: background 0.15s ease; width: 100%; box-sizing: border-box;"
+              onmouseover="this.style.background='var(--gray-50)'"
+              onmouseout="this.style.background='transparent'"
+            >
               <div style="display: flex; align-items: center; gap: 16px; overflow: hidden; padding-right: 16px;">
                 <div style="display: flex; align-items: center; color: var(--green-600); flex-shrink: 0;">
                   <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -522,19 +539,40 @@ _prepararContenedoresPlanillas() {
                   <div style="font-size: 14px; font-weight: 600; color: var(--gray-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${p.nombre_planilla}">
                     ${p.nombre_planilla}
                   </div>
-                  <div style="font-size: 11px; color: var(--gray-400); margin-top: 2px;">Google Sheets</div>
+                  <div style="font-size: 11px; color: var(--gray-400); margin-top: 2px;">
+                    Ciclo ${p.ciclo ?? "-"} · Código ${p.codigo ?? "-"}
+                  </div>
                 </div>
               </div>
               <div style="font-size: 13px; font-weight: 500; color: var(--green-600); font-family: var(--font-mono); white-space: nowrap; flex-shrink: 0;">
                 Abrir ↗
               </div>
             </div>
-          `,
-            )
+          `;
+            })
             .join("")}
         </div>
       </div>
     `;
+  },
+
+  abrirGoogleSheet(spreadsheetId, directUrl = "") {
+    const url =
+      directUrl ||
+      (spreadsheetId
+        ? `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`
+        : "");
+
+    if (!url) {
+      console.warn("⚠️ Esta planilla no tiene spreadsheet_id ni url en el backend.");
+      UIManager.mostrarMensaje(
+        "Esta planilla no tiene enlace de Google Sheets configurado.",
+        "error",
+      );
+      return;
+    }
+
+    window.open(url, "_blank", "noopener,noreferrer");
   },
 
   volverNivelPlanillas() {
@@ -543,11 +581,6 @@ _prepararContenedoresPlanillas() {
     } else if (this.zonaActualPlanillas !== null) {
       this.renderZonasPlanillas();
     }
-  },
-
-  abrirGoogleSheet(spreadsheetId) {
-    const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`;
-    window.open(url, "_blank");
   },
 
   // --- REPORTE SEMANAL CONSOLIDADO ---

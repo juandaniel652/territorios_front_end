@@ -336,7 +336,8 @@ export function initGlobalEvents() {
     const cardPlanilla = target.closest(".card-planilla");
     if (cardPlanilla) {
       const spreadsheetId = cardPlanilla.dataset.spreadsheet;
-      Controller.abrirGoogleSheet(spreadsheetId);
+      const directUrl = cardPlanilla.dataset.url;
+      Controller.abrirGoogleSheet(spreadsheetId, directUrl);
       return;
     }
   });
