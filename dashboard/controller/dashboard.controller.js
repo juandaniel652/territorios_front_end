@@ -554,45 +554,32 @@ _prepararContenedoresPlanillas() {
   },
 
   abrirGoogleSheet(planillaIdOrSpreadsheetId) {
-    
-    const lista = Array.isArray(this.planillasCache) ? this.planillasCache : [];
-    const planilla = lista.find(
-      (p) =>
-        String(p.id) === String(planillaIdOrSpreadsheetId) ||
-        p.spreadsheet_id === planillaIdOrSpreadsheetId,
-    );
+  const lista = Array.isArray(this.planillasCache) ? this.planillasCache : [];
+  const planilla = lista.find(
+    (p) =>
+      String(p.id) === String(planillaIdOrSpreadsheetId) ||
+      p.spreadsheet_id === planillaIdOrSpreadsheetId,
+  );
 
-    const spreadsheetId =
-      planilla?.spreadsheet_id || planillaIdOrSpreadsheetId;
+  const spreadsheetId = planilla?.spreadsheet_id || planillaIdOrSpreadsheetId;
 
-    console.log("OPEN_SHEET:", {
-    input: planillaIdOrSpreadsheetId,
-    found: planilla,
-    spreadsheetId,
-    cacheLen: this.planillasCache?.length,
-    });
+  if (!spreadsheetId) {
+    UIManager.mostrarMensaje("No se encontró el ID de la planilla.", "error");
+    return false;
+  }
 
-    if (!spreadsheetId) {
-      UIManager.mostrarMensaje(
-        "No se encontró el ID de la planilla.",
-        "error",
-      );
-      return false;
-    }
+  const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/edit`;
 
-    const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/edit`;
-    const win = window.open(url, "_blank", "noopener,noreferrer");
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 
-    if (!win) {
-      UIManager.mostrarMensaje(
-        "El navegador bloqueó la pestaña nueva.",
-        "error",
-      );
-      return false;
-    }
-
-    return true;
-  },
+  return true;
+},
 
   volverNivelPlanillas() {
     if (this.anioActualPlanillas !== null) {
