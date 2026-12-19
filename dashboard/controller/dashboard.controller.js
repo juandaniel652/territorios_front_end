@@ -517,16 +517,12 @@ _prepararContenedoresPlanillas() {
         </div>
         <div style="display: flex; flex-direction: column; width: 100%;">
           ${planillasFiltradas
-            .map((p) => {
-              const sheetId =
-                p.spreadsheet_id || p.sheet_id || p.google_sheet_id || "";
-              const sheetUrl = p.url || p.sheet_url || "";
-              return `
+            .map(
+              (p) => `
             <div
               class="card-planilla"
-              data-spreadsheet="${sheetId}"
-              data-url="${sheetUrl}"
-              data-codigo="${p.codigo ?? ""}"
+              data-planilla-id="${p.id}"
+              data-spreadsheet="${p.spreadsheet_id || ""}"
               style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--gray-100); cursor: pointer; transition: background 0.15s ease; width: 100%; box-sizing: border-box;"
               onmouseover="this.style.background='var(--gray-50)'"
               onmouseout="this.style.background='transparent'"
@@ -540,7 +536,7 @@ _prepararContenedoresPlanillas() {
                     ${p.nombre_planilla}
                   </div>
                   <div style="font-size: 11px; color: var(--gray-400); margin-top: 2px;">
-                    Ciclo ${p.ciclo ?? "-"} · Código ${p.codigo ?? "-"}
+                    Ciclo ${p.ciclo} · Código ${p.codigo}
                   </div>
                 </div>
               </div>
@@ -548,31 +544,45 @@ _prepararContenedoresPlanillas() {
                 Abrir ↗
               </div>
             </div>
-          `;
-            })
+          `,
+            )
             .join("")}
         </div>
       </div>
     `;
   },
 
-  abrirGoogleSheet(spreadsheetId, directUrl = "") {
-    const url =
-      directUrl ||
-      (spreadsheetId
-        ? `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`
-        : "");
+  abrirGoogleSheet(planillaIdOrSpreadsheetId) {
+    const lista = Array.isArray(this.planillasCache) ? this.planillasCache : [];
+    const planilla = lista.find(
+      (p) =>
+        String(p.id) === String(planillaIdOrSpreadsheetId) ||
+        p.spreadsheet_id === planillaIdOrSpreadsheetId,
+    );
 
-    if (!url) {
-      console.warn("⚠️ Esta planilla no tiene spreadsheet_id ni url en el backend.");
+    const spreadsheetId =
+      planilla?.spreadsheet_id || planillaIdOrSpreadsheetId;
+
+    if (!spreadsheetId) {
       UIManager.mostrarMensaje(
-        "Esta planilla no tiene enlace de Google Sheets configurado.",
+        "No se encontró el ID de la planilla.",
         "error",
       );
-      return;
+      return false;
     }
 
-    window.open(url, "_blank", "noopener,noreferrer");
+    const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/edit`;
+    const win = window.open(url, "_blank", "noopener,noreferrer");
+
+    if (!win) {
+      UIManager.mostrarMensaje(
+        "El navegador bloqueó la pestaña nueva.",
+        "error",
+      );
+      return false;
+    }
+
+    return true;
   },
 
   volverNivelPlanillas() {
