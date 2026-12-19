@@ -1,6 +1,8 @@
 import { Modals } from "./modals.js";
 import { UIManager } from "./ui.js";
 import { Controller } from "../controller/dashboard.controller.js";
+import { Api } from "../model/api.service.js";
+import { renderCuadradosManzanas } from "./components.js";
 
 // ==========================================
 // MANEJADORES DE EVENTOS INDEPENDIENTES
@@ -148,7 +150,9 @@ async function handleAsignacionSubmit(e) {
   const conductorNombre = document.getElementById("conductor").value.trim();
   const fechaAsig = document.getElementById("fechaAsignado").value;
   const fechaCompRaw = document.getElementById("fechaCompletado").value;
-  const totalAbarcadoRaw = document.getElementById("totalAbarcado").value;
+  const totalAbarcadoEl = document.getElementById("totalAbarcado");
+  const totalAbarcadoRaw = totalAbarcadoEl ? totalAbarcadoEl.value : "";
+  const letrasSeleccionadas = obtenerLetrasManzanasSeleccionadas();
 
   if (!conductorNombre) {
     alert("El nombre del conductor es obligatorio.");
@@ -165,7 +169,9 @@ async function handleAsignacionSubmit(e) {
   const cantidadAbarcado =
     totalAbarcadoRaw && totalAbarcadoRaw.trim() !== ""
       ? totalAbarcadoRaw.trim()
-      : "Completo";
+      : letrasSeleccionadas.length > 0
+        ? letrasSeleccionadas.join(", ")
+        : "Completo";
 
   const formData = {
     numero_territorio: parseInt(
@@ -176,15 +182,17 @@ async function handleAsignacionSubmit(e) {
     fecha_asignado: fechaAsig,
     fecha_completado: fechaCompletado,
     cantidad_abarcado: cantidadAbarcado,
+    letras: letrasSeleccionadas,
   };
 
   UIManager.showLoading(true);
   try {
     await Controller.crearAsignacion(formData, () => {
       e.target.reset();
+      cargarManzanasCheckboxes(null);
     });
   } catch (err) {
-    console.error("❌ Error al crear asignación:", err);
+    console.error("Error al crear asignación:", err);
   } finally {
     UIManager.showLoading(false);
   }
@@ -237,6 +245,39 @@ async function handleAsignacionEditSubmit(e) {
   } finally {
     UIManager.showLoading(false);
   }
+}
+
+async function cargarManzanasCheckboxes(numeroTerritorio) {
+  const contenedor = document.getElementById("manzanasCheckboxes");
+  if (!contenedor) return;
+
+  const numero = parseInt(numeroTerritorio, 10);
+  if (!numero || numero <= 0) {
+    contenedor.innerHTML = `<span style="opacity: 0.7; font-size: 0.9rem;">Ingresá un número de territorio para ver las manzanas.</span>`;
+    return;
+  }
+
+  contenedor.innerHTML = `<span style="font-size: 0.9rem;">Cargando manzanas...</span>`;
+
+  try {
+    const data = await Api.getManzanasResumen(numero);
+    const letras = Array.isArray(data?.letras_manzanas) ? data.letras_manzanas : [];
+
+    if (letras.length === 0) {
+      contenedor.innerHTML = `<span style="opacity: 0.75; font-size: 0.9rem;">Sin manzanas registradas para este territorio.</span>`;
+      return;
+    }
+
+    renderCuadradosManzanas(contenedor, numero, letras);
+  } catch (err) {
+    console.error("Error al cargar manzanas del territorio:", err);
+    contenedor.innerHTML = `<span style="color: #dc2626; font-size: 0.9rem;">No se pudieron cargar las manzanas.</span>`;
+  }
+}
+function obtenerLetrasManzanasSeleccionadas() {
+  return Array.from(
+    document.querySelectorAll('#manzanasCheckboxes input[name="manzana_letra"]:checked'),
+  ).map((input) => input.value);
 }
 
 // ==========================================
@@ -298,12 +339,25 @@ export function initGlobalEvents() {
       Controller.abrirGoogleSheet(spreadsheetId);
       return;
     }
-  }); // 👈 FALTABA CERRAR ESTE PARÉNTESIS Y LLAVE DEL addEventListener
+  });
 
-  // Lógica dinámica de fechas
+  // Lógica dinámica de fechas y manzanas por territorio
+  let debounceManzanas = null;
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "numeroTerritorio") {
+      clearTimeout(debounceManzanas);
+      debounceManzanas = setTimeout(() => {
+        cargarManzanasCheckboxes(e.target.value);
+      }, 250);
+    }
+  });
+
   document.addEventListener("change", (e) => {
     if (e.target.id === "fechaAsignado") {
       UIManager.actualizarDiasSemanaLaboral(e.target.value);
+    } else if (e.target.id === "numeroTerritorio") {
+      clearTimeout(debounceManzanas);
+      cargarManzanasCheckboxes(e.target.value);
     }
   });
 
@@ -311,6 +365,9 @@ export function initGlobalEvents() {
   const formAgregar = document.getElementById("asignacionForm");
   if (formAgregar) {
     formAgregar.onsubmit = handleAsignacionSubmit;
+    formAgregar.addEventListener("reset", () => {
+      setTimeout(() => cargarManzanasCheckboxes(null), 0);
+    });
   }
 
   // Vinculamos el formulario del modal de edición
