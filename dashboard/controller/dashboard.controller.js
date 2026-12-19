@@ -554,6 +554,7 @@ _prepararContenedoresPlanillas() {
   },
 
   abrirGoogleSheet(planillaIdOrSpreadsheetId) {
+    
     const lista = Array.isArray(this.planillasCache) ? this.planillasCache : [];
     const planilla = lista.find(
       (p) =>
@@ -563,6 +564,13 @@ _prepararContenedoresPlanillas() {
 
     const spreadsheetId =
       planilla?.spreadsheet_id || planillaIdOrSpreadsheetId;
+
+    console.log("OPEN_SHEET:", {
+    input: planillaIdOrSpreadsheetId,
+    found: planilla,
+    spreadsheetId,
+    cacheLen: this.planillasCache?.length,
+    });
 
     if (!spreadsheetId) {
       UIManager.mostrarMensaje(
