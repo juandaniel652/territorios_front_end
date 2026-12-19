@@ -179,6 +179,96 @@ export const Api = {
       return { total: completas, fallback: true };
     }
   },
+
+  // --- CASAS SEÑALADAS ---
+  async getCasasSenaladas(soloActivas = null) {
+    const params = new URLSearchParams();
+    if (soloActivas !== null) {
+      params.set("solo_activas", String(Boolean(soloActivas)));
+    }
+    const qs = params.toString() ? `?${params}` : "";
+    const res = await fetch(`${CONFIG.BASE_URL}/api/v1/casas-senaladas${qs}`, {
+      headers: getHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  async getCasasSenaladasPorZona(zona, soloActivas = true) {
+    const params = new URLSearchParams({
+      zona: String(zona),
+      solo_activas: String(Boolean(soloActivas)),
+    });
+    const res = await fetch(
+      `${CONFIG.BASE_URL}/api/v1/casas-senaladas/por-zona?${params}`,
+      { headers: getHeaders() },
+    );
+    return handleResponse(res);
+  },
+
+  async crearCasaSenalada(datos) {
+    const res = await fetch(`${CONFIG.BASE_URL}/api/v1/casas-senaladas`, {
+      method: "POST",
+      headers: getHeaders(),
+      body: JSON.stringify(datos),
+    });
+    return handleResponse(res);
+  },
+
+  async actualizarCasaSenalada(id, datos) {
+    const res = await fetch(`${CONFIG.BASE_URL}/api/v1/casas-senaladas/${id}`, {
+      method: "PATCH",
+      headers: getHeaders(),
+      body: JSON.stringify(datos),
+    });
+    return handleResponse(res);
+  },
+
+  async eliminarCasaSenalada(id) {
+    const res = await fetch(`${CONFIG.BASE_URL}/api/v1/casas-senaladas/${id}`, {
+      method: "DELETE",
+      headers: getHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  async getManzanasConId(numeroTerritorio) {
+    const resumen = await this.getManzanasResumen(numeroTerritorio);
+
+    if (Array.isArray(resumen?.manzanas) && resumen.manzanas.length) {
+      return resumen.manzanas.map((m) => ({
+        id: m.manzana_id ?? m.id ?? null,
+        letra: String(m.letra ?? "").trim().toUpperCase(),
+      }));
+    }
+
+    const letras = Array.isArray(resumen?.letras_manzanas)
+      ? resumen.letras_manzanas
+      : [];
+
+    // Fallback si tu router expone el detalle de manzanas del territorio
+    if (letras.length && CONFIG.BASE_URL) {
+      try {
+        const res = await fetch(
+          `${CONFIG.BASE_URL}/api/v1/territorios/${numeroTerritorio}/manzanas`,
+          { headers: getHeaders() },
+        );
+        const data = await handleResponse(res);
+        if (Array.isArray(data)) {
+          return data.map((m) => ({
+            id: m.manzana_id ?? m.id ?? null,
+            letra: String(m.letra ?? "").trim().toUpperCase(),
+          }));
+        }
+      } catch {
+        // Si no existe esa ruta, devolvemos las letras para selección visual
+      }
+    }
+
+    return letras.map((letra) => ({
+      id: null,
+      letra: String(letra).trim().toUpperCase(),
+    }));
+  },
 };
 
 window.Api = Api;

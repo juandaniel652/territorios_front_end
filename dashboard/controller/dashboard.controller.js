@@ -648,6 +648,51 @@ _prepararContenedoresPlanillas() {
     // Le pasamos los reportes anidados de esa semana a la UI
     UIManager.renderTablaReporteSemanal(semana.reportes);
   },
+
+  // --- CASAS SEÑALADAS ---
+  casasSenaladasState: {
+    zona: 1,
+    soloActivas: true,
+    data: null,
+  },
+
+  async initCasasSenaladas(zona = null) {
+    if (zona !== null) {
+      this.casasSenaladasState.zona = Number(zona);
+    }
+    const { zona: z, soloActivas } = this.casasSenaladasState;
+    const data = await Api.getCasasSenaladasPorZona(z, soloActivas);
+    this.casasSenaladasState.data = data;
+    return data;
+  },
+
+  async cargarManzanasCasaSenalada(numeroTerritorio) {
+    const num = Number(numeroTerritorio);
+    if (!num) {
+      this.casasSenaladasState.manzanas = [];
+      return [];
+    }
+    const manzanas = await Api.getManzanasConId(num);
+    this.casasSenaladasState.manzanas = manzanas;
+    return manzanas;
+  },
+
+  async crearCasaSenalada(payload, onSuccess) {
+    const creada = await Api.crearCasaSenalada(payload);
+    if (typeof onSuccess === "function") onSuccess(creada);
+    return creada;
+  },
+
+  async editarCasaSenalada(id, payload, onSuccess) {
+    const actualizada = await Api.actualizarCasaSenalada(id, payload);
+    if (typeof onSuccess === "function") onSuccess(actualizada);
+    return actualizada;
+  },
+
+  async eliminarCasaSenalada(id, onSuccess) {
+    await Api.eliminarCasaSenalada(id);
+    if (typeof onSuccess === "function") onSuccess();
+  },
 };
 
 window.Controller = Controller;

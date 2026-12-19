@@ -869,6 +869,19 @@
           Reportes Semanales
         </button>
 
+        <button
+          type="button"
+          id="btnCasasSenaladas"
+          class="nav-btn"
+          data-section="casasSenaladas"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span>Casas señaladas</span>
+        </button>
+
         <button type="button" id="btnPlanillas" class="nav-btn">
           <svg
             width="15"
@@ -1199,104 +1212,128 @@
           </div>
         </section>
 
-        <section id="seccionPlanillaS13" class="section-base hidden">
-          <div
-            style="width: 100%; max-width: 100%; background: white; padding: 0"
-          >
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: baseline;
-                border-bottom: 2px solid #000;
-                margin-bottom: 10px;
-                padding-bottom: 5px;
-              "
-            >
-              <h2
-                style="
-                  font-family: &quot;DM Sans&quot;, sans-serif;
-                  font-weight: 700;
-                  text-transform: uppercase;
-                  letter-spacing: 1px;
-                "
-              >
-                Registro de Asignación de Territorio
-              </h2>
-              <p style="font-weight: 600">
-                Año de servicio:
-                <span style="border-bottom: 1px solid #000; padding: 0 20px"
-                  >2026</span
-                >
-              </p>
+        <section id="seccionCasasSenaladas" class="section-base hidden">
+          <div class="form-card" style="margin-bottom: 20px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--gray-100);">
+              <h3 class="section-title" style="margin: 0; padding: 0; border: 0;">Casas señaladas</h3>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" id="tabCsPorZona" class="btn-primary-sm" onclick="switchCsTab('zona')">
+                  Ver por zona
+                </button>
+                <button type="button" id="tabCsAgregar" class="btn-secondary-sm" onclick="switchCsTab('agregar')">
+                  + Nueva casa señalada
+                </button>
+              </div>
             </div>
+          
+            <!-- Subvista: Por zona -->
+            <div id="csVistaZona" style="margin-top: 20px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
+                <div id="csZonasGrupo" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+                <label class="form-label" style="flex-direction: row; align-items: center; gap: 8px; cursor: pointer;">
+                  <input type="checkbox" id="csSoloActivas" checked style="accent-color: var(--green-600);" />
+                  Solo activas
+                </label>
+              </div>
+            
+              <div id="csResumen" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;"></div>
+              <div id="csGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;"></div>
+            </div>
+          
+            <!-- Subvista: Agregar casa señalada -->
+            <div id="csVistaAgregar" class="hidden" style="margin-top: 20px;">
+              <form id="casaSenaladaForm">
+                <div class="form-grid">
+                
+                  <div class="form-group">
+                    <label class="form-label" for="csManzanaId">ID de manzana</label>
+                    <div class="form-group">
+                      <label class="form-label" for="csTerritorioSelect">Territorio</label>
+                      <input
+                        id="csTerritorioSelect"
+                        type="number"
+                        min="1"
+                        class="form-input"
+                        placeholder="Ej: 13"
+                        required
+                      />
+                    </div>
 
-            <div class="table-wrapper" style="border: 1.5px solid #000">
-              <table
-                id="tablaS13"
-                class="data-table"
-                style="
-                  border-collapse: collapse;
-                  width: 100%;
-                  text-align: center;
-                  font-size: 11px;
-                "
-              >
-                <thead>
-                  <tr
-                    style="background: #e5e7eb; border-bottom: 1.5px solid #000"
-                  >
-                    <th style="border-right: 1.5px solid #000; width: 40px">
-                      Núm. de terr.
-                    </th>
-                    <th style="border-right: 1.5px solid #000; width: 80px">
-                      Última fecha completó*
-                    </th>
-                    <th colspan="2" style="border-right: 1.5px solid #000">
-                      Asignado 1
-                    </th>
-                    <th colspan="2" style="border-right: 1.5px solid #000">
-                      Asignado 2
-                    </th>
-                    <th colspan="2" style="border-right: 1.5px solid #000">
-                      Asignado 3
-                    </th>
-                    <th colspan="2" style="border-right: 1.5px solid #000">
-                      Asignado 4
-                    </th>
-                    <th colspan="2">Asignado 5</th>
-                    <!-- Agregada la 5ta -->
-                  </tr>
-                  <tr
-                    style="
-                      background: #f3f4f6;
-                      font-size: 9px;
-                      border-bottom: 1.5px solid #000;
-                    "
-                  >
-                    <th style="border-right: 1.5px solid #000"></th>
-                    <th style="border-right: 1.5px solid #000"></th>
-                    <th style="border-right: 1px solid #000">Nombre / Fecha</th>
-                    <th style="border-right: 1.5px solid #000">Comp.</th>
-                    <th style="border-right: 1px solid #000">Nombre / Fecha</th>
-                    <th style="border-right: 1.5px solid #000">Comp.</th>
-                    <th style="border-right: 1px solid #000">Nombre / Fecha</th>
-                    <th style="border-right: 1.5px solid #000">Comp.</th>
-                    <th style="border-right: 1px solid #000">Nombre / Fecha</th>
-                    <th style="border-right: 1.5px solid #000">Comp.</th>
-                    <th style="border-right: 1px solid #000">Nombre / Fecha</th>
-                    <th>Comp.</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyS13">
-                  <!-- Se llenará con JS -->
-                </tbody>
-              </table>
+                    <div class="form-group full" id="csGrupoManzanas">
+                      <label class="form-label">Manzana (elegí la letra)</label>
+                      <div
+                        id="csManzanasBotones"
+                        style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px;"
+                      >
+                        <span style="opacity: 0.7; font-size: 0.9rem;">
+                          Ingresá un número de territorio para ver las manzanas.
+                        </span>
+                      </div>
+                      <input type="hidden" id="csManzanaLetra" required />
+                      <input type="hidden" id="csManzanaId" />
+                    </div>
+                  </div>
+                
+                  <div class="form-group full">
+                    <label class="form-label" for="csDireccion">Dirección</label>
+                    <input
+                      id="csDireccion"
+                      type="text"
+                      class="form-input"
+                      placeholder="Ej: Zuberoa 346"
+                      required
+                    />
+                  </div>
+                
+                  <div class="form-group">
+                    <label class="form-label" for="csFecha">Fecha</label>
+                    <input
+                      id="csFecha"
+                      type="date"
+                      class="form-input"
+                      required
+                    />
+                  </div>
+                
+                  <div class="form-group">
+                    <label class="form-label" for="csEstado">Estado</label>
+                    <select id="csEstado" class="form-select">
+                      <option value="true" selected>Activa</option>
+                      <option value="false">Inactiva</option>
+                    </select>
+                  </div>
+                
+                  <div class="form-group full">
+                    <label class="form-label" for="csEnlace">Enlace Google Maps (opcional)</label>
+                    <input
+                      id="csEnlace"
+                      type="url"
+                      class="form-input"
+                      placeholder="Si lo dejás vacío, se genera búsqueda por dirección"
+                    />
+                  </div>
+                
+                  <div class="form-group full">
+                    <label class="form-label" for="csComentarios">Comentarios</label>
+                    <textarea
+                      id="csComentarios"
+                      rows="3"
+                      class="form-input"
+                      placeholder="Ej: Mujer. Pidió que no la visiten"
+                      style="resize: vertical;"
+                    ></textarea>
+                  </div>
+                </div>
+              
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                  <button type="submit" class="btn-primary-sm" id="btnGuardarCasaSenalada">
+                    Registrar casa señalada
+                  </button>
+                  <button type="reset" class="btn-secondary-sm">Limpiar</button>
+                </div>
+              </form>
+              <div id="csMensaje" style="margin-top: 14px;"></div>
             </div>
-            <p style="font-size: 10px; margin-top: 10px">
-              *Cuando comience una nueva página, anote en esta columna la última
-              fecha en que los territorios se completaron.
-            </p>
           </div>
         </section>
 

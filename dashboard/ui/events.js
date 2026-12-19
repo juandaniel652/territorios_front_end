@@ -2,7 +2,11 @@ import { Modals } from "./modals.js";
 import { UIManager } from "./ui.js";
 import { Controller } from "../controller/dashboard.controller.js";
 import { Api } from "../model/api.service.js";
-import { renderCuadradosManzanas } from "./components.js";
+import {
+  renderCuadradosManzanas,
+  renderCasasSenaladasGrid,
+  switchCsTab,
+} from "./components.js";
 
 // ==========================================
 // MANEJADORES DE EVENTOS INDEPENDIENTES
@@ -41,6 +45,18 @@ async function handleNavegacion(btnNav) {
       await Controller.initReporteSemanal();
     } catch (err) {
       console.error("Error al cargar reportes semanales:", err);
+    }
+  }
+
+  if (btnNav.id === "btnCasasSenaladas") {
+    UIManager.showLoading(true);
+    try {
+      const data = await Controller.initCasasSenaladas();
+      renderCasasSenaladasGrid(data);
+    } catch (err) {
+      console.error("Error al cargar casas señaladas:", err);
+    } finally {
+      UIManager.showLoading(false);
     }
   }
 }
@@ -261,7 +277,9 @@ async function cargarManzanasCheckboxes(numeroTerritorio) {
 
   try {
     const data = await Api.getManzanasResumen(numero);
-    const letras = Array.isArray(data?.letras_manzanas) ? data.letras_manzanas : [];
+    const letras = Array.isArray(data?.letras_manzanas)
+      ? data.letras_manzanas
+      : [];
 
     if (letras.length === 0) {
       contenedor.innerHTML = `<span style="opacity: 0.75; font-size: 0.9rem;">Sin manzanas registradas para este territorio.</span>`;
@@ -274,10 +292,80 @@ async function cargarManzanasCheckboxes(numeroTerritorio) {
     contenedor.innerHTML = `<span style="color: #dc2626; font-size: 0.9rem;">No se pudieron cargar las manzanas.</span>`;
   }
 }
+
 function obtenerLetrasManzanasSeleccionadas() {
   return Array.from(
-    document.querySelectorAll('#manzanasCheckboxes input[name="manzana_letra"]:checked'),
+    document.querySelectorAll(
+      '#manzanasCheckboxes input[name="manzana_letra"]:checked',
+    ),
   ).map((input) => input.value);
+}
+
+function resetearSelectorCsManzanas(
+  mensaje = "Ingresá un número de territorio para ver las manzanas.",
+) {
+  const contenedor = document.getElementById("csManzanasBotones");
+  const inputLetra = document.getElementById("csManzanaLetra");
+  const inputId = document.getElementById("csManzanaId");
+
+  if (inputLetra) inputLetra.value = "";
+  if (inputId) inputId.value = "";
+  if (contenedor) {
+    contenedor.innerHTML = `<span style="opacity: 0.7; font-size: 0.9rem;">${mensaje}</span>`;
+  }
+}
+
+async function cargarCsManzanasPorTerritorio(numeroTerritorio) {
+  const contenedor = document.getElementById("csManzanasBotones");
+  if (!contenedor) return;
+
+  resetearSelectorCsManzanas("Cargando manzanas...");
+
+  const numero = parseInt(numeroTerritorio, 10);
+  if (!numero || numero <= 0) {
+    resetearSelectorCsManzanas();
+    return;
+  }
+
+  try {
+    let manzanas = [];
+    if (typeof Controller.cargarManzanasCasaSenalada === "function") {
+      manzanas = await Controller.cargarManzanasCasaSenalada(numero);
+    } else {
+      const resumen = await Api.getManzanasResumen(numero);
+      const letras = Array.isArray(resumen?.letras_manzanas)
+        ? resumen.letras_manzanas
+        : [];
+      manzanas = letras.map((letra) => ({ id: null, letra }));
+    }
+
+    if (!manzanas.length) {
+      resetearSelectorCsManzanas(
+        "Sin manzanas registradas para este territorio.",
+      );
+      return;
+    }
+
+    contenedor.innerHTML = manzanas
+      .map((m) => {
+        const letra = String(m.letra ?? "").trim().toUpperCase();
+        const manzanaId = m.manzana_id ?? m.id ?? "";
+        return `
+          <button
+            type="button"
+            class="btn-secondary-sm cs-manzana-chip"
+            data-cs-manzana-letra="${letra}"
+            data-cs-manzana-id="${manzanaId}"
+          >
+            Manzana ${letra}
+          </button>
+        `;
+      })
+      .join("");
+  } catch (err) {
+    console.error("Error al cargar manzanas de casa señalada:", err);
+    contenedor.innerHTML = `<span style="color: #dc2626; font-size: 0.9rem;">No se pudieron cargar las manzanas.</span>`;
+  }
 }
 
 // ==========================================
@@ -318,6 +406,46 @@ export function initGlobalEvents() {
       return;
     }
 
+    if (target.closest("#tabCsPorZona")) {
+      switchCsTab("zona");
+      return;
+    }
+    if (target.closest("#tabCsAgregar")) {
+      switchCsTab("agregar");
+      return;
+    }
+
+    const chipManzana = target.closest(".cs-manzana-chip");
+    if (chipManzana) {
+      document.querySelectorAll(".cs-manzana-chip").forEach((btn) => {
+        btn.classList.remove("btn-primary-sm");
+        btn.classList.add("btn-secondary-sm");
+      });
+      chipManzana.classList.remove("btn-secondary-sm");
+      chipManzana.classList.add("btn-primary-sm");
+
+      const inputLetra = document.getElementById("csManzanaLetra");
+      const inputId = document.getElementById("csManzanaId");
+      if (inputLetra)
+        inputLetra.value = chipManzana.dataset.csManzanaLetra || "";
+      if (inputId) inputId.value = chipManzana.dataset.csManzanaId || "";
+      return;
+    }
+
+    const btnZonaCs = target.closest("[data-cs-zona]");
+    if (btnZonaCs) {
+      const zona = Number(btnZonaCs.dataset.csZona);
+      Controller.casasSenaladasState.zona = zona;
+      UIManager.showLoading(true);
+      try {
+        const data = await Controller.initCasasSenaladas(zona);
+        renderCasasSenaladasGrid(data);
+      } finally {
+        UIManager.showLoading(false);
+      }
+      return;
+    }
+
     // 💡 Delegación de eventos para el árbol de planillas
     const cardZona = target.closest(".card-zona");
     if (cardZona) {
@@ -344,11 +472,18 @@ export function initGlobalEvents() {
 
   // Lógica dinámica de fechas y manzanas por territorio
   let debounceManzanas = null;
+  let debounceCsManzanas = null;
+
   document.addEventListener("input", (e) => {
     if (e.target.id === "numeroTerritorio") {
       clearTimeout(debounceManzanas);
       debounceManzanas = setTimeout(() => {
         cargarManzanasCheckboxes(e.target.value);
+      }, 250);
+    } else if (e.target.id === "csTerritorioSelect") {
+      clearTimeout(debounceCsManzanas);
+      debounceCsManzanas = setTimeout(() => {
+        cargarCsManzanasPorTerritorio(e.target.value);
       }, 250);
     }
   });
@@ -359,10 +494,20 @@ export function initGlobalEvents() {
     } else if (e.target.id === "numeroTerritorio") {
       clearTimeout(debounceManzanas);
       cargarManzanasCheckboxes(e.target.value);
+    } else if (e.target.id === "csTerritorioSelect") {
+      clearTimeout(debounceCsManzanas);
+      cargarCsManzanasPorTerritorio(e.target.value);
+    } else if (e.target.id === "csSoloActivas") {
+      Controller.casasSenaladasState.soloActivas = e.target.checked;
+      UIManager.showLoading(true);
+      Controller.initCasasSenaladas()
+        .then((data) => renderCasasSenaladasGrid(data))
+        .catch((err) => console.error("Error al filtrar casas señaladas:", err))
+        .finally(() => UIManager.showLoading(false));
     }
   });
 
-  // Evento de Formulario de Creación
+  // Evento de Formulario de Creación (Asignaciones)
   const formAgregar = document.getElementById("asignacionForm");
   if (formAgregar) {
     formAgregar.onsubmit = handleAsignacionSubmit;
@@ -380,5 +525,66 @@ export function initGlobalEvents() {
     if (formEditarAlternativo) {
       formEditarAlternativo.onsubmit = handleAsignacionEditSubmit;
     }
+  }
+
+  // Casas señaladas: envío y reset del formulario de alta
+  const formCasaSenalada = document.getElementById("casaSenaladaForm");
+  if (formCasaSenalada) {
+    formCasaSenalada.onsubmit = handleCasaSenaladaSubmit;
+    formCasaSenalada.addEventListener("reset", () => {
+      setTimeout(() => resetearSelectorCsManzanas(), 0);
+    });
+  }
+}
+
+async function handleCasaSenaladaSubmit(e) {
+  e.preventDefault();
+
+  const numeroTerritorio = Number(
+    document.getElementById("csTerritorioSelect")?.value,
+  );
+  const manzanaLetra = document
+    .getElementById("csManzanaLetra")
+    ?.value.trim()
+    .toUpperCase();
+  const manzanaIdRaw = document.getElementById("csManzanaId")?.value;
+  const direccion = document.getElementById("csDireccion")?.value.trim();
+  const fecha = document.getElementById("csFecha")?.value;
+  const enlaceRaw = document.getElementById("csEnlace")?.value.trim();
+  const comentarios =
+    document.getElementById("csComentarios")?.value.trim() || null;
+  const estado = document.getElementById("csEstado")?.value !== "false";
+
+  if (!numeroTerritorio || !manzanaLetra || !direccion || !fecha) {
+    alert("Completá territorio, letra de manzana, dirección y fecha.");
+    return;
+  }
+
+  const payload = {
+    numero_territorio: numeroTerritorio,
+    manzana_letra: manzanaLetra,
+    ...(manzanaIdRaw ? { manzana_id: Number(manzanaIdRaw) } : {}),
+    direccion,
+    fecha,
+    comentarios,
+    enlace:
+      enlaceRaw ||
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`,
+    estado,
+  };
+
+  UIManager.showLoading(true);
+  try {
+    await Controller.crearCasaSenalada(payload, async () => {
+      e.target.reset();
+      resetearSelectorCsManzanas();
+      switchCsTab("zona");
+      const data = await Controller.initCasasSenaladas();
+      renderCasasSenaladasGrid(data);
+    });
+  } catch (err) {
+    alert(err.message || "Error al registrar casa señalada");
+  } finally {
+    UIManager.showLoading(false);
   }
 }
