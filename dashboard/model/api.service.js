@@ -151,6 +151,58 @@ export const Api = {
     );
     return handleResponse(res);
   },
+
+  // PLANILLAS (OBTENER TOTALES, Y COMPLETAS)
+  async getPlanillas() {
+    try {
+      const res = await fetch(`${CONFIG.BASE_URL}/api/v1/planillas/`, {
+        headers: getHeaders(),
+      });
+      return await handleResponse(res);
+    } catch {
+      return [];
+    }
+  },
+
+  async getTotalPlanillas() {
+    try {
+      const res = await fetch(`${CONFIG.BASE_URL}/api/v1/planillas/total`, {
+        headers: getHeaders(),
+      });
+      return await handleResponse(res);
+    } catch {
+      const historial = await this.getHistorialAgenda().catch(() => []);
+      const lista = Array.isArray(historial) ? historial : (historial?.items ?? []);
+      return { total: lista.length, fallback: true };
+    }
+  },
+
+  async getTotalPlanillasCompletas() {
+    try {
+      const res = await fetch(
+        `${CONFIG.BASE_URL}/api/v1/planillas/total-completas`,
+        {
+          headers: getHeaders(),
+        },
+      );
+      return await handleResponse(res);
+    } catch {
+      const historial = await this.getHistorialAgenda().catch(() => []);
+      const lista = Array.isArray(historial) ? historial : (historial?.items ?? []);
+      const completas = lista.filter((item) => Boolean(item?.fecha_completado)).length;
+      return { total: completas, fallback: true };
+    }
+  },
+
+  async getSemanasConReportes() {
+    const res = await fetch(
+      `${CONFIG.BASE_URL}/api/v1/territorios/reportes/semanas-disponibles`,
+      {
+        headers: getHeaders(),
+      },
+    );
+    return handleResponse(res);
+  },
 };
 
 window.Api = Api;
