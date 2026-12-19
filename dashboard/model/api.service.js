@@ -145,15 +145,12 @@ export const Api = {
 
   // --- PLANILLAS ---
   async getPlanillas() {
-    try {
-      const res = await fetch(`${CONFIG.BASE_URL}/api/v1/planillas/`, {
-        headers: getHeaders(),
-      });
-      return await handleResponse(res);
-    } catch {
-      return [];
-    }
-  },
+  const res = await fetch(`${CONFIG.BASE_URL}/api/v1/planillas/`, {
+    headers: getHeaders(),
+  });
+  const data = await handleResponse(res);
+  return Array.isArray(data) ? data : [];
+},
 
   async getTotalPlanillas() {
     try {

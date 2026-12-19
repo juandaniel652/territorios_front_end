@@ -372,6 +372,7 @@ _prepararContenedoresPlanillas() {
       this._prepararContenedoresPlanillas();
 
       this.planillasCache = await Api.getPlanillas();
+      console.log("PLANILLAS_CACHE:", this.planillasCache);
       this.renderZonasPlanillas();
     } catch (error) {
       console.error("❌ Error al cargar planillas:", error);
