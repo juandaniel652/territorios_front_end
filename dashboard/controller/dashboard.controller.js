@@ -350,31 +350,21 @@ export const Controller = {
   zonaActualPlanillas: null,
   anioActualPlanillas: null,
 
-  _prepararContenedoresPlanillas() {
-    // ⚡ Quita límites de ancho del HTML padre sin alterar los otros módulos
-    const seccion = document.getElementById("seccionPlanillaS13");
-    if (seccion) {
-      seccion.style.width = "100%";
-      seccion.style.maxWidth = "100%";
-      seccion.style.padding = "0";
-
-      const formCard = seccion.querySelector(".form-card");
-      if (formCard) {
-        formCard.style.width = "100%";
-        formCard.style.maxWidth = "100%";
-        formCard.style.border = "none";
-        formCard.style.padding = "0";
-        formCard.style.background = "transparent";
-        formCard.style.boxShadow = "none";
-      }
-    }
-
-    const container = document.getElementById("containerPlanillas");
-    if (container) {
-      container.style.width = "100%";
-      container.style.maxWidth = "100%";
-    }
-  },
+_prepararContenedoresPlanillas() {
+  const seccion = document.getElementById("seccionPlanillas");
+  if (seccion) {
+    seccion.style.width = "100%";
+    seccion.style.maxWidth = "100%";
+    seccion.style.padding = "0";
+    // ...
+  }
+  const container = document.getElementById("containerPlanillas");
+  if (container) {
+    container.style.display = "block"; // saca el grid para que la tabla ocupe todo el ancho
+    container.style.width = "100%";
+    container.style.maxWidth = "100%";
+  }
+},
 
   async initPlanillas() {
     try {
@@ -440,21 +430,25 @@ export const Controller = {
   },
 
   seleccionarZonaPlanillas(zona) {
-    this.zonaActualPlanillas = zona;
+    const zonaNum = Number(zona);
+    this.zonaActualPlanillas = zonaNum;
     this.anioActualPlanillas = null;
 
     const titulo = document.getElementById("planillasTituloSeccion");
     const btnVolver = document.getElementById("btnVolverPlanillas");
     const container = document.getElementById("containerPlanillas");
 
-    if (titulo) titulo.innerText = `Zona ${zona} — Años`;
+    if (titulo) titulo.innerText = `Zona ${zonaNum} — Años`;
     if (btnVolver) btnVolver.classList.remove("hidden");
 
     this._prepararContenedoresPlanillas();
 
+    const lista = Array.isArray(this.planillasCache) ? this.planillasCache : [];
     const anios = [
       ...new Set(
-        this.planillasCache.filter((p) => p.zona === zona).map((p) => p.anio),
+        lista
+          .filter((p) => Number(p.zona) === zonaNum)
+          .map((p) => Number(p.anio)),
       ),
     ].sort((a, b) => b - a);
 
@@ -468,7 +462,7 @@ export const Controller = {
           ${anios
             .map(
               (anio) => `
-            <div class="planilla-card-item" onclick="Controller.seleccionarAnioPlanillas(${anio})" style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--gray-100); cursor: pointer; transition: background 0.15s ease; width: 100%; box-sizing: border-box;" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='transparent'">
+            <div class="card-anio" data-anio="${anio}" style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--gray-100); cursor: pointer; transition: background 0.15s ease; width: 100%; box-sizing: border-box;" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='transparent'">
               <div style="display: flex; align-items: center; gap: 16px;">
                 <div style="display: flex; align-items: center; color: var(--gray-600);">
                   <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -491,18 +485,22 @@ export const Controller = {
   },
 
   seleccionarAnioPlanillas(anio) {
-    this.anioActualPlanillas = anio;
+    const anioNum = Number(anio);
+    this.anioActualPlanillas = anioNum;
 
     const titulo = document.getElementById("planillasTituloSeccion");
     const container = document.getElementById("containerPlanillas");
 
     if (titulo)
-      titulo.innerText = `Zona ${this.zonaActualPlanillas} / Año ${anio}`;
+      titulo.innerText = `Zona ${this.zonaActualPlanillas} / Año ${anioNum}`;
 
     this._prepararContenedoresPlanillas();
 
-    const planillasFiltradas = this.planillasCache.filter(
-      (p) => p.zona === this.zonaActualPlanillas && p.anio === anio,
+    const lista = Array.isArray(this.planillasCache) ? this.planillasCache : [];
+    const planillasFiltradas = lista.filter(
+      (p) =>
+        Number(p.zona) === Number(this.zonaActualPlanillas) &&
+        Number(p.anio) === anioNum,
     );
 
     container.innerHTML = `
@@ -515,7 +513,7 @@ export const Controller = {
           ${planillasFiltradas
             .map(
               (p) => `
-            <div onclick="Controller.abrirGoogleSheet('${p.spreadsheet_id}')" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--gray-100); cursor: pointer; transition: background 0.15s ease; width: 100%; box-sizing: border-box;" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='transparent'">
+            <div class="card-planilla" data-spreadsheet="${p.spreadsheet_id}" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--gray-100); cursor: pointer; transition: background 0.15s ease; width: 100%; box-sizing: border-box;" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='transparent'">
               <div style="display: flex; align-items: center; gap: 16px; overflow: hidden; padding-right: 16px;">
                 <div style="display: flex; align-items: center; color: var(--green-600); flex-shrink: 0;">
                   <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
