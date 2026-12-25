@@ -402,14 +402,16 @@ export const UIManager = {
     Tables.renderTablaReporteSemanal(reportes);
     requestAnimationFrame(() => {
       sincronizarCardsMobile(
-        "#tablaReportesSemanales tbody, #tablaReportesBody, #resultadoReportes tbody",
+        "#tablaReporteSemanalBody, #tablaReportesSemanales tbody, #resultadoReportes tbody",
         "reportesCardsMobile",
         (c) => ({
-          titulo: c[0] || "Semana",
-          badge: c[1] || "",
+          titulo: c[2] || "Sin conductor",
+          badge: c[0] ? `T-${c[0].replace(/^T-?/i, "")}` : "",
           meta: [
-            ["Completados", c[2]],
-            ["Pendientes", c[3]],
+            ["Zona", c[1]],
+            ["Asignado", c[3]],
+            ["Completado", c[4]],
+            ["Abarcado", c[5]],
           ],
         }),
       );
