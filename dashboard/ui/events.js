@@ -535,6 +535,89 @@ export function initGlobalEvents() {
       setTimeout(() => resetearSelectorCsManzanas(), 0);
     });
   }
+
+  function formatearFechaCorta(isoDate) {
+  if (!isoDate) return "Sin fecha registrada";
+  const partes = String(isoDate).split("T")[0].split("-");
+  if (partes.length !== 3) return isoDate;
+  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+function renderResultadoComparacion(out, a, b, data) {
+    if (!data || data.ganador_numero == null) {
+      out.innerHTML = `
+        <div class="comp-card comp-card--empate">
+          <div class="comp-header">
+            <span class="comp-badge">Sin ganador</span>
+            <span class="comp-date">T-${a} vs T-${b}</span>
+          </div>
+          <div class="comp-winner">Sin fecha registrada en ninguno</div>
+          <div class="comp-pills">
+            <span class="comp-pill">Territorio ${a}</span>
+            <span class="comp-pill">Territorio ${b}</span>
+          </div>
+        </div>
+      `;
+      return;
+    }
+  
+    const ganador = Number(data.ganador_numero);
+    const fechaFmt = formatearFechaCorta(data.ultima_fecha);
+  
+    out.innerHTML = `
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-badge">Más atrasado</span>
+          <span class="comp-date">Última vez: <strong>${fechaFmt}</strong></span>
+        </div>
+        <div class="comp-winner">Territorio ${ganador}</div>
+        <div class="comp-pills">
+          <span class="comp-pill ${a === ganador ? "comp-pill--active" : ""}">Territorio ${a}</span>
+          <span class="comp-pill ${b === ganador ? "comp-pill--active" : ""}">Territorio ${b}</span>
+        </div>
+      </div>
+    `;
+  }
+  
+  document.addEventListener("submit", async (e) => {
+    const form = e.target.closest("#formCompararTerritorios");
+    if (!form) return;
+    e.preventDefault();
+  
+    const a = Number(document.getElementById("compTerritorioA")?.value);
+    const b = Number(document.getElementById("compTerritorioB")?.value);
+    const out = document.getElementById("resultadoComparacion");
+    if (!out) return;
+  
+    if (!a || !b) {
+      out.innerHTML = `<div class="comp-card comp-card--error">Ingresá ambos números de territorio.</div>`;
+      return;
+    }
+    if (a === b) {
+      out.innerHTML = `<div class="comp-card comp-card--error">Elegí dos territorios distintos para comparar.</div>`;
+      return;
+    }
+  
+    out.innerHTML = `<div class="comp-empty">Consultando historial...</div>`;
+    UIManager.showLoading(true);
+    try {
+      const data = await Controller.compararTerritorios(a, b);
+      renderResultadoComparacion(out, a, b, data);
+    } catch (err) {
+      out.innerHTML = `<div class="comp-card comp-card--error">${err?.message || "No se pudo completar la comparación."}</div>`;
+    } finally {
+      UIManager.showLoading(false);
+    }
+  });
+  
+  document.addEventListener("reset", (e) => {
+    const form = e.target.closest("#formCompararTerritorios");
+    if (!form) return;
+    const out = document.getElementById("resultadoComparacion");
+    if (out) {
+      out.innerHTML = `<div class="comp-empty">Ingresá dos números de territorio para ver cuál está más atrasado.</div>`;
+    }
+  });
 }
 
 async function handleCasaSenaladaSubmit(e) {

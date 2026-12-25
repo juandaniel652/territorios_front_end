@@ -269,6 +269,17 @@ export const Api = {
       letra: String(letra).trim().toUpperCase(),
     }));
   },
+
+  async compararTerritorios(territorioA, territorioB) {
+    const params = new URLSearchParams({
+      territorio_a: String(territorioA),
+      territorio_b: String(territorioB),
+    });
+    const res = await fetch(`${CONFIG.BASE_URL}/api/v1/territorios/comparar?${params}`, {
+      headers: getHeaders(),
+    });
+    return handleResponse(res);
+  },
 };
 
 window.Api = Api;

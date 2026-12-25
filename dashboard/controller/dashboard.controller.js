@@ -693,6 +693,10 @@ _prepararContenedoresPlanillas() {
     await Api.eliminarCasaSenalada(id);
     if (typeof onSuccess === "function") onSuccess();
   },
+
+  async compararTerritorios(territorioA, territorioB) {
+    return await Api.compararTerritorios(territorioA, territorioB);
+  },
 };
 
 window.Controller = Controller;

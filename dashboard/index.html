@@ -734,6 +734,98 @@
         width: 100% !important;
         display: block;
       }
+
+      .comp-empty {
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 18px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: #64748b;
+        background: #f8fafc;
+      }
+      
+      .comp-card {
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #15803d;
+        border-radius: 12px;
+        padding: 18px 20px;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      
+      .comp-card--empate {
+        border-left-color: #d97706;
+      }
+      
+      .comp-card--error {
+        border-left-color: #dc2626;
+        background: #fef2f2;
+      }
+      
+      .comp-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      
+      .comp-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #166534;
+      }
+      
+      .comp-card--empate .comp-badge {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      
+      .comp-winner {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.2;
+      }
+      
+      .comp-date {
+        font-size: 0.95rem;
+        color: #475569;
+        font-variant-numeric: tabular-nums;
+      }
+      
+      .comp-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      .comp-pill {
+        font-size: 0.85rem;
+        padding: 5px 11px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #334155;
+      }
+      
+      .comp-pill--active {
+        border-color: #86efac;
+        background: #f0fdf4;
+        color: #14532d;
+        font-weight: 600;
+      }
     </style>
   </head>
   <body class="min-h-screen flex">
@@ -880,6 +972,29 @@
             <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
           </svg>
           <span>Casas señaladas</span>
+        </button>
+
+        <button
+          type="button"
+          id="btnCompararTerritorios"
+          class="nav-btn"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Comparar territorios</span>
         </button>
 
         <button type="button" id="btnPlanillas" class="nav-btn">
@@ -1333,6 +1448,58 @@
                 </div>
               </form>
               <div id="csMensaje" style="margin-top: 14px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="seccionCompararTerritorios" class="section-base hidden">
+          <div class="form-card" style="max-width: 780px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--gray-100); margin-bottom: 20px;">
+              <h3 class="section-title" style="margin: 0; padding: 0; border: 0;">Comparar territorios</h3>
+              <span style="font-size: 0.85rem; color: var(--gray-500, #64748b);">
+                Se destaca el que lleva más tiempo sin trabajarse
+              </span>
+            </div>
+          
+            <form id="formCompararTerritorios" class="form-grid" style="align-items: end;">
+              <div class="form-group">
+                <label class="form-label" for="compTerritorioA">Territorio A</label>
+                <input
+                  id="compTerritorioA"
+                  type="number"
+                  min="1"
+                  class="form-input"
+                  placeholder="Ej: 13"
+                  required
+                />
+              </div>
+            
+              <div class="form-group">
+                <label class="form-label" for="compTerritorioB">Territorio B</label>
+                <input
+                  id="compTerritorioB"
+                  type="number"
+                  min="1"
+                  class="form-input"
+                  placeholder="Ej: 42"
+                  required
+                />
+              </div>
+            
+              <div class="form-group" style="display: flex; gap: 8px;">
+                <button type="submit" class="btn-primary-sm" style="flex: 1;">
+                  Comparar
+                </button>
+                <button type="reset" class="btn-secondary-sm" id="btnLimpiarComparacion">
+                  Limpiar
+                </button>
+              </div>
+            </form>
+          
+            <div id="resultadoComparacion" style="margin-top: 20px;">
+              <div class="comp-empty">
+                Ingresá dos números de territorio para ver cuál está más atrasado.
+              </div>
             </div>
           </div>
         </section>
