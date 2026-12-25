@@ -46,7 +46,28 @@ export const UIManager = {
   },
 
   renderAsignaciones(territorio, asignaciones) {
-    return Tables.renderAsignaciones(territorio, asignaciones);
+    const res = Tables.renderAsignaciones(territorio, asignaciones);
+    requestAnimationFrame(() => {
+      sincronizarCardsMobile(
+        "#tablaAsignaciones tbody, #tablaTerritorioBody, #resultadoTerritorio tbody",
+        "territorioCardsMobile",
+        (c, tr) => {
+          const editBtn = tr.querySelector(".btn-row-edit")?.outerHTML || "";
+          const delBtn = tr.querySelector(".btn-row-delete")?.outerHTML || "";
+          return {
+            titulo: c[1] || c[0] || "Asignación",
+            badge: territorio ? `T-${territorio}` : c[0] || "",
+            meta: [
+              ["Asignado", c[2]],
+              ["Completado", c[3]],
+              ["Abarcado", c[4]],
+            ],
+            actionsHtml: `${editBtn}${delBtn}`,
+          };
+        },
+      );
+    });
+    return res;
   },
 
   renderVistaPreviaAgenda(plan, conductores = []) {
@@ -262,7 +283,7 @@ export const UIManager = {
   },
 
   renderizarPropuestaAgenda(propuesta) {
-    Tables.renderVistaPreviaAgenda(plan);
+    Tables.renderVistaPreviaAgenda(propuesta);
     const contenedor = document.getElementById("containerPropuesta");
     const acciones = document.getElementById("accionesPropuesta");
     if (!contenedor) return;
@@ -379,8 +400,61 @@ export const UIManager = {
 
   renderTablaReporteSemanal(reportes) {
     Tables.renderTablaReporteSemanal(reportes);
+    requestAnimationFrame(() => {
+      sincronizarCardsMobile(
+        "#tablaReportesSemanales tbody, #tablaReportesBody, #resultadoReportes tbody",
+        "reportesCardsMobile",
+        (c) => ({
+          titulo: c[0] || "Semana",
+          badge: c[1] || "",
+          meta: [
+            ["Completados", c[2]],
+            ["Pendientes", c[3]],
+          ],
+        }),
+      );
+    });
   },
 };
+
+export function sincronizarCardsMobile(tbodySelector, targetId, mapRow) {
+  const target = document.getElementById(targetId);
+  const tbody = document.querySelector(tbodySelector);
+  if (!target || !tbody) return;
+
+  const rows = Array.from(tbody.querySelectorAll("tr"));
+  if (!rows.length) {
+    target.innerHTML = `<div class="comp-empty">Sin registros para mostrar.</div>`;
+    return;
+  }
+
+  target.innerHTML = rows
+    .map((tr) => {
+      const cells = Array.from(tr.children).map((td) => td.textContent.trim());
+      const data = mapRow(cells, tr);
+      if (!data) return "";
+
+      const metaHtml = (data.meta || [])
+        .map(([k, v]) => `<span><strong>${k}:</strong> ${v || "-"}</span>`)
+        .join("");
+
+      const actionsHtml = data.actionsHtml
+        ? `<div class="mobile-card-actions">${data.actionsHtml}</div>`
+        : "";
+
+      return `
+        <article class="mobile-card-item">
+          <div class="mobile-card-top">
+            <span>${data.titulo}</span>
+            ${data.badge ? `<span class="comp-badge">${data.badge}</span>` : ""}
+          </div>
+          <div class="mobile-card-meta">${metaHtml}</div>
+          ${actionsHtml}
+        </article>
+      `;
+    })
+    .join("");
+}
 
 // --- EXPOSICIÓN GLOBAL PARA DELEGACIÓN DE EVENTOS ---
 // Inicialización controlada
@@ -466,6 +540,8 @@ window.UI = {
       UIManager.showLoading(false);
     }
   },
+
+  sincronizarCardsMobile,
 };
 
 console.log("✅ window.UI vinculado con éxito al Controller");
